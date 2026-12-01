@@ -80,7 +80,7 @@ test("real registration, booking, signed payment, consultation, correction, PDF 
   await externalGoogleFixture(context);
   await createPatient(page, "consultation");
   const bid = await reserve(page);
-  await page.getByRole("button", { name: /Pay with PayHere/ }).click();
+  await page.getByRole("button", { name: /Pay online/ }).click();
   await expect(page.getByRole("heading", { name: "Local payment-provider fixture" })).toBeVisible();
   await page.getByRole("link", { name: "Complete test payment", exact: true }).click();
   await expect(page).toHaveURL(/\/app\/bookings/);
@@ -135,7 +135,7 @@ test("missing callback is recovered against the provider and cannot duplicate pa
   await externalGoogleFixture(context);
   await createPatient(page, "recovery");
   const bid = await reserve(page);
-  await page.getByRole("button", { name: /Pay with PayHere/ }).click();
+  await page.getByRole("button", { name: /Pay online/ }).click();
   await page.getByRole("link", { name: "Complete without callback", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/app/booking/${bid}`));
   const recovered = await context.request.post(`/api/bookings/${bid}/reconcile-payment`, { headers: await csrf(context) });

@@ -85,13 +85,13 @@ function Checkout({ endpoint, disabled, showTotal }) {
     {wallet && <div className="payment-breakdown">
       {showTotal && <div className="ws-row"><span>Total amount</span><strong>LKR {wallet.total}</strong></div>}
       <div className="ws-row"><span>Wallet credit applied{Number(wallet.balance) > 0 ? ` (LKR ${Number(wallet.balance).toFixed(2)} available)` : ""}</span><strong>LKR {wallet.walletUsed}</strong></div>
-      <div className="ws-row payment-breakdown-total"><span>Payable via PayHere</span><strong>LKR {wallet.payhereAmount}</strong></div>
+      <div className="ws-row payment-breakdown-total"><span>Payable online</span><strong>LKR {wallet.payhereAmount}</strong></div>
     </div>}
-    <p className="ws-muted">Wallet credit is applied first. Any remaining balance is paid at PayHere’s secure checkout.</p>
+    <p className="ws-muted">Wallet credit is applied first. Any remaining balance is paid through secure online checkout.</p>
     {wallet?.frozen && <p className="ws-notice">Your wallet requires administrator review.</p>}
-    {!billingReady && <p className="ws-notice">If PayHere payment is needed, add your billing address and city in <Link className="underline" to="/app/profile?tab=details">My profile</Link>. A fully wallet-funded payment does not need these fields.</p>}
+    {!billingReady && <p className="ws-notice">If an online payment is needed, add your billing address and city in <Link className="underline" to="/app/profile?tab=details">My profile</Link>. A fully wallet-funded payment does not need these fields.</p>}
     <div className="ws-actions">
-      <button className="ws-link" disabled={disabled || busy || Boolean(success) || !wallet || wallet.frozen} aria-busy={busy} onClick={() => Number(wallet.payhereAmount) === 0 ? setConfirmWallet(true) : pay()}>{busy && <Loader2 className="animate-spin" size={18} />}{busy ? "Preparing payment…" : !wallet ? "Loading payment amount…" : Number(wallet.payhereAmount) === 0 ? `Pay from wallet · LKR ${wallet.walletUsed}` : `Pay with PayHere · LKR ${wallet.payhereAmount}`}</button>
+      <button className="ws-link" disabled={disabled || busy || Boolean(success) || !wallet || wallet.frozen} aria-busy={busy} onClick={() => Number(wallet.payhereAmount) === 0 ? setConfirmWallet(true) : pay()}>{busy && <Loader2 className="animate-spin" size={18} />}{busy ? "Preparing payment…" : !wallet ? "Loading payment amount…" : Number(wallet.payhereAmount) === 0 ? `Pay from wallet · LKR ${wallet.walletUsed}` : `Pay online · LKR ${wallet.payhereAmount}`}</button>
       {Number(wallet?.reserved) > 0 && <button className="ws-link secondary" disabled={busy} onClick={async () => {
         setBusy(true);
         try {
@@ -105,7 +105,7 @@ function Checkout({ endpoint, disabled, showTotal }) {
       }}>Cancel pending checkout & release wallet credit</button>}
       {!wallet && error && <button className="ws-link secondary" onClick={async () => { try { setWallet((await callApi("GET", endpoint)).data); setError(""); } catch (failure) { setError(failure.message); } }}>Retry payment details</button>}
     </div>
-    {confirmWallet && <MessageOverlay type="confirm" title="Pay entirely from your wallet?" text={`LKR ${wallet.walletUsed} will be deducted from your wallet to confirm this booking. No PayHere payment is needed.`} confirmText="Confirm wallet payment" onClose={() => setConfirmWallet(false)} onConfirm={pay} />}
+    {confirmWallet && <MessageOverlay type="confirm" title="Pay entirely from your wallet?" text={`LKR ${wallet.walletUsed} will be deducted from your wallet to confirm this booking. No online payment is needed.`} confirmText="Confirm wallet payment" onClose={() => setConfirmWallet(false)} onConfirm={pay} />}
     {busy && <p role="status" className="ws-space">Preparing your secure payment. Please keep this page open.</p>}
     {error && <MessageOverlay type="error" text={error} onClose={() => setError("")} />}
     {success && <MessageOverlay type="success" text={success} onClose={async () => { setSuccess(""); await dispatch(fetchWorkspace({ live: true })); navigate(endpoint.startsWith("/bookings/") ? "/app/bookings?tab=consultations" : "/app" + endpoint.replace("/payhere-checkout", "") + "?tab=registration"); }} />}

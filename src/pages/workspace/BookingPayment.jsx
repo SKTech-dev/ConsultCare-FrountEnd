@@ -16,6 +16,6 @@ export default function BookingPayment({ booking: b }) {
       {b.paymentDueAt && <p className="booking-payment-deadline"><span>Payment deadline</span><strong>{new Date(b.paymentDueAt).toLocaleString("en-GB", { timeZone: "Asia/Colombo" })} (Sri Lanka)</strong></p>}
     </div>
     <PayHereCheckout endpoint={`/bookings/${b.id}/payhere-checkout`} amount={money(b.fee)} disabled={unavailable} showTotal={false} label={state.payhereEnabled ? (b.scheduledById ? "Accept & pay" : "Pay consultation fee") : "Pay using wallet credit"} />
-    {!state.payhereEnabled && <p className="ws-notice">PayHere is not configured. Only a fully wallet-funded payment can be completed.</p>}
+    {!state.payhereEnabled && <p className="ws-notice">Online payments are not configured. Only a fully wallet-funded payment can be completed.</p>}
   </div>;
 }
