@@ -38,6 +38,9 @@ test("mobile home menu holds account links and policy pages are public", async (
     await page.goto(url);
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
     await expect(page.getByText(/PayHere/i)).toHaveCount(0);
+    if (["/privacy-policy", "/refund-policy", "/return-policy"].includes(url)) {
+      await expect(page.getByText(/PAYable/).first()).toBeVisible();
+    }
     await noOverflow(page);
   }
   await page.goto("/login");

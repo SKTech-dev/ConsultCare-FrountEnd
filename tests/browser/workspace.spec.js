@@ -362,7 +362,7 @@ test("payment return waits for verified payment then opens patient queues", asyn
   state.bookings = [{ ...booking("paid", "current", "PAYMENT PENDING"), payment: "pending" }];
   await mockAccount(page, state);
   await page.goto("/app/booking/paid?payment=return");
-  await expect(page.getByText(/Waiting for payment confirmation/)).toBeVisible();
+  await expect(page.getByText(/Waiting for PAYable to confirm/)).toBeVisible();
   await expect(page).toHaveURL(/payment=return/);
   state.bookings[0].payment = "paid";
   state.bookings[0].status = "NEXT";
@@ -594,10 +594,10 @@ test("patient can accept and pay for an invitation from My consultations", async
   await page.goto("/app/bookings");
   await page.getByRole("tab", { name: "Your private consultations", exact: true }).click();
   await expect(page.getByLabel("Billing address")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /pay online/i })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /pay with PAYable/i })).toHaveCount(0);
   await page.getByRole("link", { name: "Continue to payment" }).click();
   const posted = page.waitForRequest("https://sandbox.payhere.lk/pay/checkout");
-  await page.getByRole("button", { name: /Pay online/ }).click();
+  await page.getByRole("button", { name: /Pay with PAYable/ }).click();
   const request = await posted;
   expect(request.method()).toBe("POST");
   expect(new URLSearchParams(request.postData()).get("order_id")).toBe("invited");
@@ -612,7 +612,7 @@ test("expired invitations cannot be paid and admins can inspect scheduled appoin
   await page.goto("/app/bookings");
   await page.getByRole("tab", { name: "Your private consultations", exact: true }).click();
   await page.getByRole("link", { name: "Continue to payment" }).click();
-  await expect(page.getByRole("button", { name: /Pay online/ })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /Pay with PAYable/ })).toBeDisabled();
   await mockAccount(page, snapshot("admin"));
   await page.goto("/app/appointments");
   await expect(page.getByRole("heading", { name: "Individual appointments." })).toBeVisible();

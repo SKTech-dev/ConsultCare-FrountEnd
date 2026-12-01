@@ -243,7 +243,7 @@ test("booking details show loading feedback while refreshing their server state"
   await expect(page.locator(".booking-loading")).toBeVisible();
   await expect(page.getByLabel("Checking payment confirmation")).toBeVisible();
   await expect(page.locator(".booking-loading")).toHaveCount(0);
-  await expect(page.getByText(/Waiting for payment confirmation/)).toBeVisible();
+  await expect(page.getByText(/Waiting for PAYable to confirm/)).toBeVisible();
 });
 
 test("documents uploaded to one booking never appear on a different booking route", async ({ page }) => {
@@ -270,13 +270,13 @@ test("checkout does not retain the previous booking quote when the next quote fa
   await page.route("**/api/bookings/record/payhere-checkout", (route) => route.fulfill({ json: { data: { balance: "0", walletUsed: "0", payhereAmount: "5000.00", total: "5000.00", frozen: false } } }));
   await page.route("**/api/bookings/second/payhere-checkout", (route) => route.fulfill({ status: 503, json: { message: "Quote unavailable" } }));
   await page.goto("/app/booking/record");
-  await expect(page.getByRole("button", { name: "Pay online · LKR 5000.00" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Pay with PAYable · LKR 5000.00" })).toBeEnabled();
   await page.evaluate(() => {
     history.pushState({ ...history.state, key: "second-checkout" }, "", "/app/booking/second");
     dispatchEvent(new PopStateEvent("popstate", { state: history.state }));
   });
   await expect(page.getByRole("dialog")).toContainText("Quote unavailable");
-  await expect(page.getByRole("button", { name: "Pay online · LKR 5000.00" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Pay with PAYable · LKR 5000.00" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Loading payment amount…" })).toBeDisabled();
 });
 

@@ -16,8 +16,8 @@ export default function PaymentRecovery() {
   }, [page]);
   useEffect(() => { load(); }, [load]);
   return <Panel title="Recover payment confirmations">
-    <p>Verify unsettled checkout attempts with the payment provider. Expired or replaced payments follow the existing wallet refund rules.</p>
-    {data && !data.configured && <p role="alert">Payment provider verification credentials must be configured before verification is available.</p>}
+    <p>Verify unsettled checkout attempts against PAYable. Expired or replaced payments follow the existing wallet refund rules.</p>
+    {data && !data.configured && <p role="alert">PAYable API credentials must be configured before verification is available.</p>}
     {message && <p role="status">{message}</p>}
     {data?.items?.length === 0 && <Empty title="No unresolved checkout attempts">Confirmed payments leave this list.</Empty>}
     {data?.items?.map((row) => <div className="ws-row" key={row.orderId}><div><h3>{row.patientName} · LKR {row.amount}</h3><p>{row.orderId} · {row.environment}</p><p>{new Date(row.createdAt).toLocaleString()}</p></div><Status>{row.status}</Status><button className="ws-link secondary" disabled={busy || !data.configured} onClick={async () => {
@@ -25,7 +25,7 @@ export default function PaymentRecovery() {
       try { setMessage((await callApi("POST", `/admin/payment-recovery/${encodeURIComponent(row.orderId)}`)).message); await load(); }
       catch (error) { setMessage(error.message); }
       finally { setBusy(false); }
-    }}>Verify with payment provider</button></div>)}
+    }}>Verify with PAYable</button></div>)}
     <ListPages page={page} setPage={setPage} hasMore={data?.hasMore} busy={busy} label="Payment recovery" />
     <button className="ws-name-link" disabled={busy} onClick={load}>Refresh recovery list</button>
   </Panel>;
