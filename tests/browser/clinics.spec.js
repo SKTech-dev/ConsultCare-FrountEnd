@@ -117,7 +117,7 @@ test("patient reserves and is redirected to PayHere sandbox without local confir
   await page.getByRole("button", { name: "Reserve clinic place" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "OK" }).click();
   const posted = page.waitForRequest("https://sandbox.payhere.lk/pay/checkout");
-  await page.getByRole("button", { name: /Pay with PayHere/ }).click();
+  await page.getByRole("button", { name: /Pay with PAYable/ }).click();
   expect((await posted).method()).toBe("POST");
   expect(current.registration.payment).toBe("unpaid");
   await expect(page.getByRole("button", { name: "Join video call" })).toHaveCount(0);

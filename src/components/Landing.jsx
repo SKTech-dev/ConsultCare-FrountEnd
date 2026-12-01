@@ -82,7 +82,7 @@ export default function Landing() {
           </div>
         </section>
 
-        <section id="privacy" className="cc-privacy cc-container"><div className="cc-privacy-inner"><ShieldCheck size={36} strokeWidth={1.2} /><div><p className="cc-eyebrow">BUILT AROUND TRUST</p><h2>Personal matters deserve<br />a thoughtful space.</h2><p>We are building ConsultCare around private conversations, clear professional profiles, and access to your own consultation records.</p></div><a href="#services" className="cc-privacy-link">Find your starting point <ArrowRight size={19} /></a></div></section>
+        <section id="privacy" className="cc-privacy cc-container"><div className="cc-privacy-inner"><ShieldCheck size={36} strokeWidth={1.2} /><div><p className="cc-eyebrow">BUILT AROUND TRUST</p><h2>Personal matters deserve<br />a thoughtful space.</h2><p>ConsultCare is built around private conversations, clear professional profiles, and access to your own consultation records.</p></div><a href="#services" className="cc-privacy-link">Find your starting point <ArrowRight size={19} /></a></div></section>
       </main>
     </>
   );

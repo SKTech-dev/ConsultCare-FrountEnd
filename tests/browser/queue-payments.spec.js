@@ -44,10 +44,10 @@ test("wallet-only payment asks before charging and submits the expected amount",
 test("split payment shows only the provider balance on its payment button", async ({ page }) => {
   await setup(page, { pending: true, wallet: 2000 });
   await page.goto("/app/booking/booking");
-  await expect(page.getByRole("button", { name: "Pay with PayHere · LKR 3000.00" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pay with PAYable · LKR 3000.00" })).toBeVisible();
   await expect(page.getByText("Wallet credit applied")).toBeVisible();
   await expect(page.getByText("LKR 2000.00").first()).toBeVisible();
-  await expect(page.getByText("Payable via PayHere")).toBeVisible();
+  await expect(page.getByText("To pay via PAYable")).toBeVisible();
   await expect(page.getByText("LKR 3000.00", { exact: true })).toBeVisible();
 });
 
