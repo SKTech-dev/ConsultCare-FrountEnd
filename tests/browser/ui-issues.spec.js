@@ -34,9 +34,13 @@ test("mobile home menu holds account links and policy pages are public", async (
   await expect(page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Log in", exact: true })).toBeVisible();
   await noOverflow(page);
   await page.screenshot({ path: testInfo.outputPath("mobile-home.png"), fullPage: true });
-  for (const [url, title] of [["/privacy-policy", "Privacy policy"], ["/refund-policy", "Cancellation & refund policy"], ["/terms", "Terms of use"], ["/return-policy", "Cancellation & refund policy"]]) {
+  for (const [url, title] of [["/privacy-policy", "Privacy policy"], ["/refund-policy", "Cancellation & refund policy"], ["/terms", "Terms of use"], ["/return-policy", "Cancellation & refund policy"], ["/account-deletion", "Account deletion"]]) {
     await page.goto(url);
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    await expect(page.getByText(/PayHere/i)).toHaveCount(0);
+    if (["/privacy-policy", "/refund-policy", "/return-policy"].includes(url)) {
+      await expect(page.getByText(/PAYable/).first()).toBeVisible();
+    }
     await noOverflow(page);
   }
   await page.goto("/login");

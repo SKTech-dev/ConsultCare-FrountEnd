@@ -74,7 +74,7 @@ export default function RefundWallet() {
       <SectionTabs param="walletTab" ids={["balance", "cashouts", "activity"]} labels={["Balance", "Cash-outs", "Activity"]} label="Wallet sections">
       <section aria-label="Wallet balance">
       <h3>Available credit: {money(data.balance)}</h3>
-      <p>Credit is automatically used first for consultations and clinics. Only any remaining fee is paid through PayHere.</p>
+      <p>Credit is automatically used first for consultations and clinics. Only any remaining fee is paid through PAYable.</p>
       {data.frozen && <p role="alert">Wallet spending and cash-out are paused for administrator review.</p>}
       {Number(data.balance) > 0 && !data.frozen && !(data.hasPendingCashout ?? data.cashouts.some((row) => row.status === "pending")) && <form className="ws-form" onSubmit={request}>
         <h3>Request your entire available balance by bank transfer</h3>
