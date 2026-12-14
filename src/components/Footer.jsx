@@ -44,6 +44,7 @@ export default function Footer() {
             <div className="cc-footer-links" style={{ color: colors.footerText }}>
               <a href="/#services">Our services</a>
               <a href="/#how-it-works">How it works</a>
+              <Link to="/pricing">Pricing &amp; fees</Link>
               <a href="/#privacy">Our approach</a>
               <Link to="/contact">Contact us</Link>
             </div>
