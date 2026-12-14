@@ -48,6 +48,24 @@ test("mobile home menu holds account links and policy pages are public", async (
   await expect(page.getByRole("link", { name: "Doctors", exact: true })).toHaveCount(0);
 });
 
+test("footer pricing link opens public tier-wise LKR pricing page", async ({ page }) => {
+  await account(page, false);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/");
+  await page.locator("footer").getByRole("link", { name: "Pricing & fees" }).click();
+  await expect(page).toHaveURL(/\/pricing$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Transparent consultation pricing." })).toBeVisible();
+  await expect(page.getByText("LKR 1,500 – LKR 3,000")).toBeVisible();
+  await expect(page.getByText(/PAYable/).first()).toBeVisible();
+  await expect(page.getByText(/PayHere/i)).toHaveCount(0);
+  await page.getByRole("button", { name: "Legal", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Legal Consultations (Lawyers)" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Medical Consultations (Doctors)" })).toHaveCount(0);
+  await page.getByRole("button", { name: "All services", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Medical Consultations (Doctors)" })).toBeVisible();
+  await noOverflow(page);
+});
+
 test("recent activity includes older completed and cancelled bookings", async ({ page }) => {
   await account(page);
   await page.goto("/app");
