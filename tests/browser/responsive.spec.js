@@ -115,7 +115,7 @@ test("public home and authentication fit narrow phones and tablets", async ({ pa
   await account(page, null);
   for (const width of [320, 390, 768]) {
     await page.setViewportSize({ width, height: 700 });
-    for (const path of ["/", "/login", "/signup"]) {
+    for (const path of ["/", "/pricing", "/login", "/signup"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await fits(page);
