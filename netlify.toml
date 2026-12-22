@@ -2,4 +2,8 @@
   command = "npm run build:netlify"
   publish = "dist"
 
+[build.environment]
+  # Netlify's _redirects HTTP proxy does not support WebSocket upgrades.
+  VITE_LIVE_WS = "off"
+
 # Routing is generated into dist/_redirects from BACKEND_ORIGIN at build time.

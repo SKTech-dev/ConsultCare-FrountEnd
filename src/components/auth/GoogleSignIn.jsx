@@ -80,7 +80,7 @@ export default function GoogleSignIn({ mode = "login", role = "user", onSuccess,
   return <div hidden={!enabled} className="w-full min-w-0" inert={disabled ? "" : undefined}>
     <div className="auth-google-box">
       <p className="auth-google-caption">{caption}</p>
-      {loading && <GlobalLoader compact message="Loading Google sign-in..." />}
+      {loading && <GlobalLoader message="Loading Google sign-in..." />}
       <div ref={holder} className="auth-google-holder" />
       {failed && <button type="button" className="auth-google-retry" disabled={disabled} onClick={() => setRetry(retry + 1)}><RefreshCw size={15} aria-hidden="true" />Retry Google sign-in</button>}
     </div>

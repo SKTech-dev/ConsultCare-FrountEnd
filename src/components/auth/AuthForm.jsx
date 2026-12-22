@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import PlatformLayout from "../PlatformLayout";
 import Input from "../ui/Input";
 import Button from "../ui/Button";
+import GlobalLoader from "../ui/GlobalLoader";
 import { callApi } from "../../api/apiClient";
 import { setAuthUser } from "../../features/auth/authSlice";
 import { MessageOverlay } from "../ui/MessageBox";
@@ -85,6 +86,7 @@ export default function AuthForm({ signup = false }) {
   }
 
   return <PlatformLayout>
+    {busy && <GlobalLoader message={signup ? "Creating your account…" : "Signing you in…"} />}
     <div className="grid gap-12 lg:grid-cols-2 items-start">
       <div className="max-w-md"><p className="cc-eyebrow">{signup ? "YOUR NEXT CHAPTER STARTS HERE" : "WELCOME BACK"}</p><h1 className="font-serif text-4xl sm:text-5xl leading-tight mt-5">{signup ? "Good guidance starts with a connection." : "A familiar space. A fresh conversation."}</h1><p className="mt-6 leading-8">{signup ? "Create an account to consult a doctor, lawyer or counsellor, or apply to join as a professional." : "Sign in to access your account. Continue with Google or use your email and password."}</p><div className="flex gap-5 mt-8 text-sm"><Link to="/consult/doctors">Doctor consultations</Link><Link to="/consult/lawyers">Lawyer consultations</Link><Link to="/consult/counsellors">Counselling</Link></div></div>
       <section className="border rounded-2xl p-6 sm:p-9 max-w-lg w-full" style={{ borderColor: "var(--cc-border)", background: "var(--cc-background)" }}>

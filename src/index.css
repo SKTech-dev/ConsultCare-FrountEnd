@@ -13,8 +13,7 @@
 img.document-preview { object-fit: contain; }
 @media (max-width: 600px) { .cc-modal-backdrop { padding: 10px; } .cc-modal-content { padding: 16px; } }
 
-/* One loading treatment for pages, sections and inline previews. */
-.cc-loader { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 13px; font-weight: 500; }
-.cc-loader-section { width: 100%; min-height: 150px; padding: 32px 12px; flex-direction: column; }
-.cc-loader-compact { padding: 14px 0; }
-.cc-loader-full { position: fixed; inset: 0; z-index: 50; flex-direction: column; backdrop-filter: blur(4px); }
+/* Consistent full-page blurred loading overlay across the app. */
+.cc-loader { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 13px; font-weight: 500; text-align: center; padding: 24px; }
+.cc-loader span { max-width: 480px; line-height: 1.5; }
+.cc-loader-full { position: fixed; inset: 0; z-index: 70; flex-direction: column; backdrop-filter: blur(4px); }

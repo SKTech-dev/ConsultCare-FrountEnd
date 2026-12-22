@@ -8,7 +8,7 @@ export default function PublicRoute() {
   const [params] = useSearchParams();
 
   if (loading) {
-    return <GlobalLoader fullPage message="Checking your session..." />;
+    return <GlobalLoader message="Checking your session..." />;
   }
 
   if (isAuthenticated) {

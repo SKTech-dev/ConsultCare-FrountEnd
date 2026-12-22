@@ -5,7 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useWorkspace } from "./Workspace";
 import { callApi } from "../../api/apiClient";
 import { MessageOverlay } from "../ui/MessageBox";
-import { Loader2 } from "lucide-react";
+import GlobalLoader from "../ui/GlobalLoader";
 
 // PayHere requires a browser form POST. The backend returns only public, signed
 // checkout fields; the merchant secret never reaches this component.
@@ -91,7 +91,7 @@ function Checkout({ endpoint, disabled, showTotal }) {
     {wallet?.frozen && <p className="ws-notice">Your wallet requires administrator review.</p>}
     {!billingReady && <p className="ws-notice">If a PAYable payment is needed, add your billing address and city in <Link className="underline" to="/app/profile?tab=details">My profile</Link>. A fully wallet-funded payment does not need these fields.</p>}
     <div className="ws-actions">
-      <button className="ws-link" disabled={disabled || busy || Boolean(success) || !wallet || wallet.frozen} aria-busy={busy} onClick={() => Number(wallet.payhereAmount) === 0 ? setConfirmWallet(true) : pay()}>{busy && <Loader2 className="animate-spin" size={18} />}{busy ? "Preparing payment…" : !wallet ? "Loading payment amount…" : Number(wallet.payhereAmount) === 0 ? `Pay from wallet · LKR ${wallet.walletUsed}` : `Pay with PAYable · LKR ${wallet.payhereAmount}`}</button>
+      <button className="ws-link" disabled={disabled || busy || Boolean(success) || !wallet || wallet.frozen} aria-busy={busy} onClick={() => Number(wallet.payhereAmount) === 0 ? setConfirmWallet(true) : pay()}>{busy ? "Preparing payment…" : !wallet ? "Loading payment amount…" : Number(wallet.payhereAmount) === 0 ? `Pay from wallet · LKR ${wallet.walletUsed}` : `Pay with PAYable · LKR ${wallet.payhereAmount}`}</button>
       {Number(wallet?.reserved) > 0 && <button className="ws-link secondary" disabled={busy} onClick={async () => {
         setBusy(true);
         try {
@@ -106,7 +106,7 @@ function Checkout({ endpoint, disabled, showTotal }) {
       {!wallet && error && <button className="ws-link secondary" onClick={async () => { try { setWallet((await callApi("GET", endpoint)).data); setError(""); } catch (failure) { setError(failure.message); } }}>Retry payment details</button>}
     </div>
     {confirmWallet && <MessageOverlay type="confirm" title="Pay entirely from your wallet?" text={`LKR ${wallet.walletUsed} will be deducted from your wallet to confirm this booking. No PAYable payment is needed.`} confirmText="Confirm wallet payment" onClose={() => setConfirmWallet(false)} onConfirm={pay} />}
-    {busy && <p role="status" className="ws-space">Preparing your secure payment. Please keep this page open.</p>}
+    {busy && <GlobalLoader message="Preparing your secure payment. Please keep this page open." />}
     {error && <MessageOverlay type="error" text={error} onClose={() => setError("")} />}
     {success && <MessageOverlay type="success" text={success} onClose={async () => { setSuccess(""); await dispatch(fetchWorkspace({ live: true })); navigate(endpoint.startsWith("/bookings/") ? "/app/bookings?tab=consultations" : "/app" + endpoint.replace("/payhere-checkout", "") + "?tab=registration"); }} />}
   </div>;

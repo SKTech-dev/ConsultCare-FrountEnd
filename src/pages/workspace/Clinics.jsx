@@ -46,7 +46,7 @@ function useClinics(endpoint) {
 
 function LoadState({ data, error, refresh }) {
   if (error) return <ErrorNotice error={error} onRetry={refresh} />;
-  if (!data) return <GlobalLoader compact message="Loading clinics…" />;
+  if (!data) return <GlobalLoader message="Loading clinics…" />;
   return null;
 }
 
@@ -97,6 +97,7 @@ export function ScheduleClinic() {
         <div className="ws-actions"><button className="ws-link" disabled={busy || !enabled}>{busy ? "Scheduling clinic…" : "Schedule clinic"}</button><Link className="ws-link secondary" to="/app/queue?tab=clinics">View my clinics</Link></div>
       </fieldset>
     </form>
+    {busy && <GlobalLoader message="Scheduling clinic…" />}
     {notice && <MessageOverlay type={notice.type} text={notice.text} onClose={() => { const id = notice.id; setNotice(null); if (id) navigate(`/app/clinics/${id}`); }} />}
   </Panel>;
 }
@@ -225,7 +226,7 @@ function ClinicDetailContent({ id }) {
         {clinic.canCancel && <div className="clinic-cancel"><label className="ws-field">Cancellation reason<textarea maxLength={1000} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Explain why the clinic cannot take place." /></label><button className="ws-link secondary" disabled={disabled || reason.trim().length < 3} onClick={() => setConfirm({ title: "Cancel the entire clinic?", text: "All unpaid registrations will be cancelled and the date will be released.", path: "cancel", body: { reason: reason.trim() } })}>Cancel clinic</button></div>}
         {clinic.canUpdate && !clinic.canCancel && <p className="ws-notice">This clinic has received payment. You can update its time and places, but cannot cancel it.</p>}
       </>}
-      {busy && <p role="status">Saving clinic changes…</p>}
+      {busy && <GlobalLoader message="Saving clinic changes…" />}
     </Panel>
     {staff && <div className="ws-space"><Panel title="Clinic registrations & payments">
       <div className="clinic-payment-summary"><span>Collected: <strong>{money(clinic.paymentTotals?.paid || 0)}</strong></span><span>Refund requested: <strong>{money(clinic.paymentTotals?.["refund requested"] || 0)}</strong></span></div>

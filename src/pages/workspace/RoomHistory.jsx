@@ -29,7 +29,7 @@ function useHistory(endpoint, page, revision = "") {
 }
 
 function LoadingOrError({ state }) {
-  if (state.loading) return <GlobalLoader compact message="Loading consultation history" />;
+  if (state.loading) return <GlobalLoader message="Loading consultation history" />;
   if (state.error) return <div role="alert"><p>{state.error}</p><button type="button" className="ws-link secondary" onClick={state.retry}>Retry history</button></div>;
   return null;
 }

@@ -102,9 +102,6 @@
 .document-error:hover [role=tooltip], .document-error:focus [role=tooltip] { display: block; }
 .room-document-row { align-items: flex-start; }
 .prescription-superseded { display: grid; gap: 5px; margin-top: 16px; padding: 14px; border: 1px dashed var(--ws-border); border-radius: 10px; color: var(--ws-textSecondary); font-size: 12px; }
-.booking-loading { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border: 1px solid var(--ws-border); border-radius: 12px; background: var(--ws-cardBg); color: var(--ws-primary); margin-bottom: 20px; }
-.booking-loading strong { display: block; font-size: 13px; }
-.booking-loading p { font-size: 12px; color: var(--ws-textSecondary); margin-top: 3px; }
 @media (max-width: 1200px) {
   .room-workbench { grid-template-columns: minmax(0, 1.3fr) minmax(330px, 1fr); }
   .room-professional-actions { flex-wrap: wrap; }

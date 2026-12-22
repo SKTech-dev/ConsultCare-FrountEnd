@@ -85,7 +85,7 @@ function ProfileForm({ source, patient }) {
                 <h3>Profile photo</h3>
                 <p>{patient ? "Choose a photo for your personal profile." : "A clear photo helps patients and clients recognise you."}</p>
                 <p id="profile-photo-help">JPEG, PNG or WebP, up to 200 KB. Preview your changes before saving.</p>
-                {readingImage && <GlobalLoader compact message="Loading photo…" />}
+                {readingImage && <GlobalLoader message="Loading photo…" />}
                 {imageFailed && <p role="alert">This photo could not be displayed. Choose another image.</p>}
                 {form.image && <button type="button" className="ws-name-link" onClick={() => { setForm((current) => ({ ...current, image: "" })); setImageFailed(false); }}>Remove photo</button>}
               </div>
