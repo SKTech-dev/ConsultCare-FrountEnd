@@ -21,7 +21,7 @@ export default function DocumentPreview({ file, onClose }) {
     return () => { controller.abort(); if (objectUrl) URL.revokeObjectURL(objectUrl); };
   }, [file.id]);
   return <Modal title={file.name} onClose={onClose}>
-    {!preview && !error && <GlobalLoader compact message="Loading document…" />}
+    {!preview && !error && <GlobalLoader message="Loading document…" />}
     {preview && (preview.type.startsWith("image/") ? <img className="document-preview" src={preview.url} alt={file.name} onError={() => setError("This image could not be displayed.")} /> : <iframe className="document-preview" src={preview.url} title={file.name} />)}
     {preview && <p className="ws-muted mt-3">If your browser cannot display this report, close this preview and use Download.</p>}
     {error && <MessageOverlay type="error" text={error} onClose={onClose} />}

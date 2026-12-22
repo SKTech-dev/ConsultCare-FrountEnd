@@ -3,7 +3,6 @@ import GlobalLoader from "../ui/GlobalLoader";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ListPages from "./ListPages";
 import SectionTabs from "../ui/SectionTabs";
-import { Loader2 } from "lucide-react";
 import { callApi } from "../../api/apiClient";
 import { Panel, Empty, Status, useWorkspace } from "./Workspace";
 import { money } from "../../features/consultations/model";
@@ -37,7 +36,7 @@ async function downloadProof(id) {
 
 function Feedback({ state, message, setMessage }) {
   return <>
-    {state.loading && <GlobalLoader compact message="Loading wallet records…" />}
+    {state.loading && <GlobalLoader message="Loading wallet records…" />}
     {state.error && <p role="alert">{state.error} <button className="ws-name-link" onClick={state.load}>Retry</button></p>}
     {message && <MessageOverlay type={message.type} text={message.text} onClose={() => setMessage(null)} />}
   </>;
@@ -69,6 +68,7 @@ export default function RefundWallet() {
     finally { setBusy(false); }
   }
   return <Panel title="Refund wallet">
+    {busy && <GlobalLoader message="Saving changes…" />}
     <Feedback state={state} message={message} setMessage={setMessage} />
     {data && <>
       <SectionTabs param="walletTab" ids={["balance", "cashouts", "activity"]} labels={["Balance", "Cash-outs", "Activity"]} label="Wallet sections">
@@ -82,7 +82,7 @@ export default function RefundWallet() {
         {[["bank", "Bank"], ["branch", "Branch"], ["accountName", "Account holder"], ["accountNumber", "Account number"]].map(([key, label]) => <label key={key} className="ws-field">{label} *<input required maxLength={key === "accountNumber" ? 40 : 120} pattern={key === "accountNumber" ? "[0-9][0-9 -]{4,38}[0-9]" : undefined} inputMode={key === "accountNumber" ? "numeric" : undefined} value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })} /></label>)}
         <label className="ws-field">Additional information<textarea maxLength={1000} value={form.reason} onChange={(event) => setForm({ ...form, reason: event.target.value })} /></label>
         <label><input type="checkbox" required checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} /> I have checked my bank details and want to reserve my entire available balance.</label>
-        <button className="ws-link" disabled={busy || state.loading} aria-busy={busy}>{busy && <Loader2 size={18} className="animate-spin" />}Request full-balance cash-out</button>
+        <button className="ws-link" disabled={busy || state.loading} aria-busy={busy}>Request full-balance cash-out</button>
       </form>}
       </section>
       <section aria-label="Cash-out requests">
@@ -120,7 +120,7 @@ export function AdminCashouts() {
     } catch (error) { setMessage({ type: "error", text: error.message }); }
     finally { setBusy(false); }
   }
-  return <Panel title="Wallet bank cash-outs"><Feedback state={state} message={message} setMessage={setMessage} />
+  return <Panel title="Wallet bank cash-outs">{busy && <GlobalLoader message="Saving changes…" />}<Feedback state={state} message={message} setMessage={setMessage} />
     <label className="ws-field">Cash-out status<select value={status} disabled={busy} onChange={(event) => { setStatus(event.target.value); setPage(1); setSelected(null); }}>{["all", "pending", "paid", "rejected"].map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
     <ListPages page={page} setPage={(value) => { setSelected(null); setPage(value); }} hasMore={state.pagination?.hasMore} busy={busy || state.loading} label="Cash-outs" />
     <p>Transfer money outside the app, then record the bank reference and proof here. Recording a payment does not send money.</p>
@@ -128,7 +128,7 @@ export function AdminCashouts() {
     {state.data?.map((row) => <div className="ws-space" key={row.id}>
       <div className="ws-row"><div><h3>{money(row.amount)} · {row.bank} · {row.environment}</h3><p>{row.accountName} · {row.accountNumber} · {row.branch}</p><p>{row.reason}</p>{row.reference && <p>Reference: {row.reference}</p>}</div><Status>{row.status}</Status>{row.status === "pending" && <button className="ws-link secondary" disabled={busy} onClick={() => setSelected(selected === row.id ? null : row.id)}>{selected === row.id ? "Close" : "Review cash-out"}</button>}{row.hasProof && <button className="ws-link secondary" onClick={() => downloadProof(row.id).catch((error) => setMessage({ type: "error", text: error.message }))}>Download proof</button>}</div>
       {selected === row.id && <>
-        <form className="ws-form" onSubmit={(event) => act(event, row)}><input type="hidden" name="action" value="paid" /><label className="ws-field">Bank transfer reference *<input name="reference" required minLength={3} maxLength={255} /></label><label className="ws-field">Payment proof (PDF or image, up to 5 MB) *<input name="file" type="file" required accept="application/pdf,image/jpeg,image/png,image/webp" /></label><label><input type="checkbox" required /> I verify this bank transfer has already been made{row.environment === "sandbox" ? " as a sandbox test record only" : ""}.</label><button className="ws-link" disabled={busy} aria-busy={busy}>{busy && <Loader2 className="animate-spin" size={18} />}Record manual payment</button></form>
+        <form className="ws-form" onSubmit={(event) => act(event, row)}><input type="hidden" name="action" value="paid" /><label className="ws-field">Bank transfer reference *<input name="reference" required minLength={3} maxLength={255} /></label><label className="ws-field">Payment proof (PDF or image, up to 5 MB) *<input name="file" type="file" required accept="application/pdf,image/jpeg,image/png,image/webp" /></label><label><input type="checkbox" required /> I verify this bank transfer has already been made{row.environment === "sandbox" ? " as a sandbox test record only" : ""}.</label><button className="ws-link" disabled={busy} aria-busy={busy}>Record manual payment</button></form>
         <form className="ws-form" onSubmit={(event) => act(event, row)}><input type="hidden" name="action" value="reject" /><label className="ws-field">Reason for rejection *<textarea name="reason" required minLength={5} maxLength={1000} /></label><button className="ws-link secondary" disabled={busy}>Reject and restore credit</button></form>
       </>}
     </div>)}
@@ -151,13 +151,13 @@ export function AdminRefundClaims() {
     } catch (error) { setMessage({ type: "error", text: error.message }); }
     finally { setBusy(false); }
   }
-  return <Panel title="Disputed professional absence"><Feedback state={state} message={message} setMessage={setMessage} />
+  return <Panel title="Disputed professional absence">{busy && <GlobalLoader message="Saving changes…" />}<Feedback state={state} message={message} setMessage={setMessage} />
     <label className="ws-field">Claim status<select value={status} disabled={busy} onChange={(event) => { setStatus(event.target.value); setPage(1); }}>{["all", "pending", "approved", "rejected"].map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
     <ListPages page={page} setPage={setPage} hasMore={state.pagination?.hasMore} busy={busy || state.loading} label="Refund claims" />
     <p>Check session and attendance records and contact both parties before approving. Approval cancels the booking and issues wallet credit.</p>
     {state.data?.length === 0 && <Empty title="No disputed absence claims">Patient claims awaiting review will appear here.</Empty>}
     {state.data?.map((row) => <div className="ws-space" key={row.id}><div className="ws-row"><div><h3>Claim {row.id.slice(0, 8)}</h3><p>{row.context?.patientName} · {row.context?.professionalName}</p><p>{row.context?.date} · {row.context?.start}–{row.context?.end} (Sri Lanka) · {money(row.context?.amount || 0)}</p><p>{row.reason}</p>{row.response && <p>Decision: {row.response}</p>}<a className="ws-name-link" href={row.context?.serviceType === "weekly" ? "/app/weekly-schedules?tab=sessions" : row.context?.serviceType === "clinic" ? "/app/clinics" : "/app/appointments"}>Review schedule and attendance audit</a></div><Status>{row.status}</Status></div>
-      {row.status === "pending" && <form className="ws-form" onSubmit={(event) => decide(event, row)}><label className="ws-field">Decision *<select name="decision" required><option value="">Select decision</option><option value="approve">Approve wallet refund</option><option value="reject">Decline claim</option></select></label><label className="ws-field">Decision reason *<textarea name="reason" required minLength={5} maxLength={1000} /></label><button className="ws-link" disabled={busy} aria-busy={busy}>{busy && <Loader2 size={18} className="animate-spin" />}Record reviewed decision</button></form>}
+      {row.status === "pending" && <form className="ws-form" onSubmit={(event) => decide(event, row)}><label className="ws-field">Decision *<select name="decision" required><option value="">Select decision</option><option value="approve">Approve wallet refund</option><option value="reject">Decline claim</option></select></label><label className="ws-field">Decision reason *<textarea name="reason" required minLength={5} maxLength={1000} /></label><button className="ws-link" disabled={busy} aria-busy={busy}>Record reviewed decision</button></form>}
     </div>)}
   </Panel>;
 }

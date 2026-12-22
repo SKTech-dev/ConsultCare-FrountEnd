@@ -18,7 +18,6 @@ import { ClinicList } from "./Clinics";
 import { PatientContext, ChatMessages, Prescription } from "./ConsultationRecord";
 import ResolveUnfinished from "../../components/workspace/ResolveUnfinished";
 import GlobalLoader from "../../components/ui/GlobalLoader";
-import { Loader2 } from "lucide-react";
 
 export function Bookings({ history = false }) {
   const s = useWorkspace();
@@ -69,12 +68,14 @@ export function BookingDetails() {
   const p = s.professionals.find((p) => p.id === b.professionalId);
   const session = s.sessions.find((x) => x.id === b.sessionId);
   const position = b.position || 0;
+  const waitingPayment = paymentReturn === "return" && b.payment !== "paid" && !["refund requested", "refunded", "chargedback", "failed", "cancelled"].includes(b.payment) && b.status === "PAYMENT PENDING";
   return <>
     {personBack && <Link className="history-back" to={personBack}>← Back to {s.role !== "doctor" ? "client" : "patient"} records</Link>}
     {!personBack && historyBack && <Link className="history-back" to={historyBack}>← {params.get("session") ? "Back to session records" : "Back to day details"}</Link>}
     <PageHeading title={p?.name || "Your consultation"} action={<Status>{b.status}</Status>}>{session ? `${session.date} · ${session.start}–${session.end}` : "Consultation record"} · {p?.speciality}</PageHeading>
-    {opening && <GlobalLoader compact className="booking-loading" message="Loading your booking…" />}
-    {paymentReturn === "return" && b.payment !== "paid" && <div className="ws-notice flex items-start gap-3" role="status">{!["refund requested", "refunded", "chargedback", "failed", "cancelled"].includes(b.payment) && b.status === "PAYMENT PENDING" && <Loader2 size={20} className="animate-spin shrink-0" aria-label="Checking payment confirmation" />}<p>{["refund requested", "refunded", "chargedback"].includes(b.payment) ? "This payment needs review or has been reversed. Please check its status below; it has not added you to the queue." : b.status === "CANCELLED" ? "This reservation has expired or was cancelled. Any payment received for it requires refund review." : ["failed", "cancelled"].includes(b.payment) ? "Payment was not completed. You can retry below." : "Waiting for PAYable to confirm your payment. Your queue will open automatically once confirmed. Please do not pay again while confirmation is pending."}</p></div>}
+    {opening && !waitingPayment && <GlobalLoader message="Loading your booking…" />}
+    {waitingPayment && <GlobalLoader label="Checking payment confirmation" message="Waiting for PAYable to confirm your payment. Your queue will open automatically once confirmed. Please do not pay again while confirmation is pending." />}
+    {paymentReturn === "return" && b.payment !== "paid" && !waitingPayment && <div className="ws-notice flex items-start gap-3" role="status"><p>{["refund requested", "refunded", "chargedback"].includes(b.payment) ? "This payment needs review or has been reversed. Please check its status below; it has not added you to the queue." : b.status === "CANCELLED" ? "This reservation has expired or was cancelled. Any payment received for it requires refund review." : "Payment was not completed. You can retry below."}</p></div>}
     {paymentReturn === "cancel" && <p className="ws-notice">Checkout was cancelled. Your booking is awaiting payment; you can retry before it expires.</p>}
     <SectionTabs ids={["summary", "documents", "patient", ...(p?.role === "doctor" ? ["prescription"] : []), "chat"]} labels={["Booking & payment", "Documents", "Patient information", ...(p?.role === "doctor" ? ["Prescription"] : []), "Chat"]}><div className="ws-grid-two"><Panel title="Booking summary"><div className="ws-row"><span>Consultation fee</span><strong>{money(b.fee)}</strong></div><div className="ws-row"><span>Payment</span><Status>{b.payment}</Status></div><div className="ws-row booking-discussion-row"><span>What would you like to discuss?</span><strong className="booking-discussion-value whitespace-pre-wrap">{b.reason || "No discussion notes provided."}</strong></div>
       <BookingPayment booking={b} showFailure />

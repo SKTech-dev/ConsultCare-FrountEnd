@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { callApi } from "../../api/apiClient";
 import Modal from "../ui/Modal";
+import GlobalLoader from "../ui/GlobalLoader";
 import { MessageOverlay } from "../ui/MessageBox";
 import { useUnsavedChanges } from "../ui/UnsavedChanges";
 import { sriLankanDate } from "../../features/consultations/model";
@@ -27,6 +28,7 @@ export default function EditSessionTime({ item, endpoint, clinic = false, onClos
     } catch (failure) { setError(failure.message); setBusy(false); }
   }
   return <Modal title={clinic ? "Update clinic time & places" : "Update consultation date & time"} busy={busy} onClose={close}>
+    {busy && <GlobalLoader message="Saving changes…" />}
     <p className="ws-notice">Choose a new date and time. All times are in Sri Lanka time. The consultation fee and existing payments stay unchanged.</p>
     <form onSubmit={submit}>
       <fieldset className="clinic-fieldset" disabled={busy}>

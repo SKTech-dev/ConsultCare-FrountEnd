@@ -1,5 +1,5 @@
 import { profileImageSrc } from "../../features/auth/profileImages";
-import { Loader2 } from "lucide-react";
+import GlobalLoader from "../../components/ui/GlobalLoader";
 import SectionTabs from "../../components/ui/SectionTabs";
 import { useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
@@ -63,7 +63,8 @@ export function ProfessionalDetails() {
         <label className="ws-field">Available sessions<select required value={selected} onChange={(e) => setSelected(e.target.value)}><option value="">Select a session</option>{sessions.map((x) => <option key={x.id} value={x.id}>{sessionLabel(x)} · {x.remaining} place{x.remaining === 1 ? "" : "s"} available</option>)}</select></label>
         <label className="ws-field">What would you like to discuss? (optional)<textarea maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Briefly describe the questions you would like to discuss." /></label>
         {!s.payhereEnabled && <div className="ws-notice">Secure payments are temporarily unavailable. You can reserve a booking, but PAYable must be configured before it can be paid.</div>}
-        {existing ? <Link className="ws-link" to={"/app/booking/" + existing.id}>View your existing booking</Link> : <Button type="submit" disabled={bookingBusy || !selected || full || s.role !== "user" || s.patient.status !== "active"}>{bookingBusy ? <><Loader2 size={17} className="animate-spin" />Preparing your booking…</> : full ? "Session is full" : "Confirm booking & continue"}</Button>}
+        {bookingBusy && <GlobalLoader message="Preparing your booking…" />}
+        {existing ? <Link className="ws-link" to={"/app/booking/" + existing.id}>View your existing booking</Link> : <Button type="submit" disabled={bookingBusy || !selected || full || s.role !== "user" || s.patient.status !== "active"}>{bookingBusy ? "Preparing your booking…" : full ? "Session is full" : "Confirm booking & continue"}</Button>}
         {s.role !== "user" && <p className="ws-muted mt-3">Sign in with a patient / client account to book.</p>}{s.patient.status !== "active" && <p className="ws-error">Patient account is suspended.</p>}
       </form></Panel></SectionTabs>
   </>;

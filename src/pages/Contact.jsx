@@ -3,6 +3,7 @@ import { Check, Copy, Mail, Send, ShieldCheck } from "lucide-react";
 import PlatformLayout from "../components/PlatformLayout";
 import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
+import GlobalLoader from "../components/ui/GlobalLoader";
 import { callApi } from "../api/apiClient";
 import "./contact.css";
 
@@ -156,6 +157,7 @@ export default function Contact() {
                 required
               />
             </label>
+            {busy && <GlobalLoader message="Sending message…" />}
             <Button
               type="submit"
               disabled={busy}

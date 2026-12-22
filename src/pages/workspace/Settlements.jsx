@@ -67,7 +67,7 @@ function PayoutStatus({ payout }) {
 
 function LoadState({ data, error, retry }) {
   if (error) return <ErrorNotice error={error} onRetry={retry} />;
-  return !data ? <GlobalLoader compact message="Loading monthly earnings…" /> : null;
+  return !data ? <GlobalLoader message="Loading monthly earnings…" /> : null;
 }
 
 function EarningsBreakdown({ totals }) {
