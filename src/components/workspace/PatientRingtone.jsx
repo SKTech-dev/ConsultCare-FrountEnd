@@ -14,6 +14,7 @@ export default function PatientRingtone() {
     if (role !== "user") return;
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return;
+    if (context.current?.state === "running") { setReady(true); setBlocked(false); return; }
     try {
       if (!context.current || context.current.state === "closed") {
         context.current = new Audio();
@@ -28,8 +29,7 @@ export default function PatientRingtone() {
   }
   useEffect(() => {
     if (role !== "user") return;
-    // Prepare audio before a call arrives; browsers may still require a gesture.
-    unlock();
+    // Wait for a user gesture before creating or resuming AudioContext.
     document.addEventListener("pointerdown", unlock);
     document.addEventListener("pointerup", unlock);
     document.addEventListener("keydown", unlock);

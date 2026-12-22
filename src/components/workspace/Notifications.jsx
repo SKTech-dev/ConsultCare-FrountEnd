@@ -98,7 +98,7 @@ export default function Notifications() {
   }
   return <><PageHeading title="Your notifications.">Schedule changes, handovers, payments and account updates, saved in one place.</PageHeading>
     <Panel><div className="notification-toolbar"><div className="ws-actions" role="group" aria-label="Notification filter"><button className={`ws-link ${unread ? "secondary" : ""}`} aria-pressed={!unread} onClick={() => { if (unread || page !== 1) { setUnread(false); setPage(1); setResult(null); } }}>All</button><button className={`ws-link ${unread ? "" : "secondary"}`} aria-pressed={unread} onClick={() => { if (!unread || page !== 1) { setUnread(true); setPage(1); setResult(null); } }}>Unread ({notificationSummary?.unreadCount || 0})</button></div><button className="ws-link secondary" disabled={busy || !notificationSummary?.unreadCount} onClick={() => mark(null)}><CheckCheck size={17} />Mark all as read</button></div>
-      <p className="ws-muted">{liveConnected ? "Live updates connected." : "Live updates reconnecting; checking for updates periodically."} Times shown in Sri Lanka time.</p>
+      <p className="ws-muted">{liveConnected ? "Live updates connected." : import.meta.env.VITE_LIVE_WS === "off" ? "Checking for updates periodically." : "Live updates reconnecting; checking for updates periodically."} Times shown in Sri Lanka time.</p>
       <ErrorNotice error={error} onRetry={() => setRetry((value) => value + 1)} />
       {!result && !error && <GlobalLoader message="Loading notifications…" />}
       {result?.items.length === 0 && <Empty title={unread ? "You're all caught up" : "No notifications yet"}>Your important updates will appear here.</Empty>}

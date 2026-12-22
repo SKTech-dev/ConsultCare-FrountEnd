@@ -14,7 +14,12 @@ export default function IncomingConsultation() {
   useEffect(() => {
     handled.current.clear();
     if (!user) return;
-    let stopped = false, socket, reconnect, fallback, attempt = 0;
+    const wsDisabled = import.meta.env.VITE_LIVE_WS === "off";
+    let stopped = false, socket, reconnect, fallback, attempt = 0, everOpened = false;
+    function startPolling() {
+      clearInterval(fallback);
+      fallback = setInterval(() => dispatch(fetchWorkspace({ live: true })), 10000);
+    }
     function replaced() {
       stopped = true;
       clearTimeout(reconnect); clearInterval(fallback);
@@ -27,17 +32,22 @@ export default function IncomingConsultation() {
         const result = await callApi("GET", "/auth/me");
         if (stopped) return;
         if (result.data?.id !== user.id) dispatch(setAuthUser(result.data));
-        else if (reconnectAfter) reconnect = setTimeout(connect, 0);
-      } catch { if (!stopped && reconnectAfter) reconnect = setTimeout(connect, 1000); }
+        else if (reconnectAfter && !wsDisabled) reconnect = setTimeout(connect, 0);
+      } catch { if (!stopped && reconnectAfter && !wsDisabled) reconnect = setTimeout(connect, 1000); }
     }
     const onFocus = () => { if (!document.hidden) checkSession(); };
     window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onFocus);
     function connect() {
+      if (wsDisabled) {
+        dispatch(liveStatus(false));
+        startPolling();
+        return;
+      }
       const url = new URL((import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/$/, "") + "/workspace/live", window.location.origin);
       url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
       socket = new WebSocket(url);
-      socket.onopen = () => { attempt = 0; clearInterval(fallback); dispatch(liveStatus(true)); };
+      socket.onopen = () => { everOpened = true; attempt = 0; clearInterval(fallback); dispatch(liveStatus(true)); };
       socket.onmessage = (event) => {
         if (stopped) return;
         try { const data = JSON.parse(event.data); if (data.role) dispatch(receiveWorkspace(data)); else if (data.type === "heartbeat") dispatch(liveTick()); else if (data.type === "session-ended" && data.reason === "replaced") replaced(); } catch { /* Invalid transport message. */ }
@@ -47,8 +57,8 @@ export default function IncomingConsultation() {
         if (stopped) return;
         if (event.code === 4409) { replaced(); return; }
         if (event.code === 4401) { checkSession(true); return; }
-        clearInterval(fallback);
-        fallback = setInterval(() => dispatch(fetchWorkspace({ live: true })), 10000);
+        startPolling();
+        if (!everOpened && attempt >= 2) return;
         reconnect = setTimeout(connect, Math.min(30000, 1000 * 2 ** attempt++));
       };
     }
