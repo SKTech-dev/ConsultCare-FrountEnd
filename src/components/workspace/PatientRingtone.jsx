@@ -29,13 +29,11 @@ export default function PatientRingtone() {
   }
   useEffect(() => {
     if (role !== "user") return;
-    // Wait for a user gesture before creating or resuming AudioContext.
-    document.addEventListener("pointerdown", unlock);
-    document.addEventListener("pointerup", unlock);
+    // Wait for a completed click or keydown so removing the notice never shifts layout mid-click.
+    document.addEventListener("click", unlock);
     document.addEventListener("keydown", unlock);
     return () => {
-      document.removeEventListener("pointerdown", unlock);
-      document.removeEventListener("pointerup", unlock);
+      document.removeEventListener("click", unlock);
       document.removeEventListener("keydown", unlock);
       if (context.current) { context.current.onstatechange = null; context.current.close().catch(() => {}); }
       context.current = null;
