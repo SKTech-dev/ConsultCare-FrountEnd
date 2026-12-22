@@ -5,7 +5,7 @@ async function setup(page, { role = "user", appointment = false, pending = false
   const professional = { id: "doc", name: "Dr Test", role: "doctor", status: "verified", fee: 5000, speciality: "General", languages: ["English"] };
   const patient = { id: "patient", name: "Patient", status: "active", address: "12 Test Road", city: "Colombo" };
   const booking = { id: "booking", professionalId: "doc", patientId: "patient", patientName: "Patient", sessionId: "session", status: pending ? "PAYMENT PENDING" : "IN CONSULTATION", payment: pending ? "unpaid" : "paid", fee: 5000, scheduledById: appointment ? "doc" : null, acceptedAt: pending ? null : "2026-10-06T00:00:00Z", files: [], messages: [], patientContext: { profession: "doctor" }, notesRevision: 0, ringAt: pending ? null : "2026-10-06T05:00:00Z" };
-  const state = { role, professionalId: role === "doctor" ? "doc" : null, patient, professionals: [professional], patients: [patient], bookings: [booking], sessions: [{ id: "session", professionalId: "doc", date: "2026-10-06", start: "10:00", end: "11:00", online: true, capacity: 10 }], onboarding: null, weeklyAvailability: [], payhereEnabled: true };
+  const state = { role, professionalId: role === "doctor" ? "doc" : null, patient, professionals: [professional], patients: [patient], bookings: [booking], sessions: [{ id: "session", professionalId: "doc", date: "2026-10-06", start: "10:00", end: "11:00", online: true, capacity: 10 }], onboarding: null, weeklyAvailability: [], payableEnabled: true };
   const calls = [];
   let stream;
   await page.routeWebSocket("**/api/workspace/live", (socket) => { stream = socket; });
@@ -13,8 +13,8 @@ async function setup(page, { role = "user", appointment = false, pending = false
     const path = new URL(route.request().url()).pathname;
     if (path === "/api/auth/me") return route.fulfill({ json: { data: { id: role === "doctor" ? "doc" : "patient", role, name: "Test" } } });
     if (path === "/api/workspace") return route.fulfill({ json: { data: state } });
-    if (path.endsWith("/payhere-checkout")) {
-      if (route.request().method() === "GET") return route.fulfill({ json: { data: { total: "5000.00", walletUsed: wallet.toFixed(2), payhereAmount: (5000 - wallet).toFixed(2), balance: wallet.toFixed(2), frozen: false } } });
+    if (path.endsWith("/payable-checkout")) {
+      if (route.request().method() === "GET") return route.fulfill({ json: { data: { total: "5000.00", walletUsed: wallet.toFixed(2), payableAmount: (5000 - wallet).toFixed(2), balance: wallet.toFixed(2), frozen: false } } });
       calls.push(route.request().postDataJSON());
       return route.fulfill({ json: { data: { paid: true } } });
     }
@@ -37,7 +37,7 @@ test("wallet-only payment asks before charging and submits the expected amount",
   expect(calls).toHaveLength(0);
   await page.getByRole("button", { name: "Confirm wallet payment" }).click();
   await expect.poll(() => calls.length).toBe(1);
-  expect(calls[0].expectedPayhereAmount).toBe("0.00");
+  expect(calls[0].expectedPayableAmount).toBe("0.00");
   await expect(page.getByRole("dialog")).toContainText("Payment completed using your wallet credit");
 });
 

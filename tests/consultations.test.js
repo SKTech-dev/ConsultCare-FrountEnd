@@ -7,7 +7,7 @@ import reducer, { fetchWorkspace, book, moderate, saveWeeklyAvailability } from 
 globalThis.document = { cookie: "cc_csrf=test-csrf" };
 globalThis.window = { dispatchEvent() {} };
 const snapshot = { role: "user", professionalId: null, patient: { id: "real-user" },
-  patients: [], professionals: [], sessions: [], bookings: [], issues: [], payhereEnabled: true };
+  patients: [], professionals: [], sessions: [], bookings: [], issues: [], payableEnabled: true };
 const store = () => configureStore({ reducer: { consultations: reducer } });
 
 test("weekly schedule sends its own fee in the same request", async () => {
