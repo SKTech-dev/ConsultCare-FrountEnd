@@ -5,14 +5,14 @@ const clinic = {
   professionalId: "professional", professionalName: "Test Doctor", profession: "doctor",
   date: "2026-09-23", start: "12:00", end: "13:00", startsAt: "2026-09-23T12:00:00+05:30",
   endsAt: "2026-09-23T13:00:00+05:30", capacity: 20, remaining: 20, fee: "900.50",
-  status: "scheduled", professionalAvailable: true, payhereEnabled: true, registration: null,
+  status: "scheduled", professionalAvailable: true, payableEnabled: true, registration: null,
 };
 
 async function account(page, role, currentClinic = { ...clinic }) {
   await page.clock.setFixedTime(new Date("2026-09-22T10:00:00+05:30"));
   const workspace = { role, professionalId: role === "doctor" || role === "lawyer" ? "professional" : null,
     professionals: [{ id: "professional", role: "doctor", name: "Test Doctor", status: "verified", fee: 5000, languages: ["English"] }],
-    payhereEnabled: true, patient: { id: "patient", name: "Test Patient", status: "active", address: "12 Test Road", city: "Colombo" }, patients: [], sessions: [], bookings: [], weeklyAvailability: [], onboarding: null };
+    payableEnabled: true, patient: { id: "patient", name: "Test Patient", status: "active", address: "12 Test Road", city: "Colombo" }, patients: [], sessions: [], bookings: [], weeklyAvailability: [], onboarding: null };
   await page.route("**/api/**", (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/api/auth/me") return route.fulfill({ json: { data: { id: role === "user" ? "patient" : "professional", role, name: "Test Account" } } });
@@ -96,7 +96,7 @@ for (const role of ["doctor", "lawyer"]) {
   });
 }
 
-test("patient reserves and is redirected to PayHere sandbox without local confirmation", async ({ page }) => {
+test("patient reserves and is redirected to PAYable checkout without local confirmation", async ({ page }) => {
   const current = { ...clinic };
   await account(page, "user", current);
   await page.route("**/api/clinics/clinic/register", (route) => {
@@ -104,19 +104,19 @@ test("patient reserves and is redirected to PayHere sandbox without local confir
     current.registration = { id: "registration", status: "pending", payment: "unpaid", fee: "900.50", paymentDueAt: "2026-09-22T11:00:00+05:30" };
     return route.fulfill({ status: 201, json: { message: "Clinic place reserved." } });
   });
-  await page.route("**/api/clinics/clinic/payhere-checkout", (route) => {
-    if (route.request().method() === "GET") return route.fulfill({ json: { data: { total: "900.50", walletUsed: "0.00", payhereAmount: "900.50", balance: "0.00" } } });
-    expect(route.request().postDataJSON()).toEqual({ frontendOrigin: new URL(page.url()).origin, expectedPayhereAmount: "900.50" });
-    return route.fulfill({ json: { data: { checkoutUrl: "https://sandbox.payhere.lk/pay/checkout", fields: { order_id: "clinic", amount: "900.50" } } } });
+  await page.route("**/api/clinics/clinic/payable-checkout", (route) => {
+    if (route.request().method() === "GET") return route.fulfill({ json: { data: { total: "900.50", walletUsed: "0.00", payableAmount: "900.50", balance: "0.00" } } });
+    expect(route.request().postDataJSON()).toEqual({ frontendOrigin: new URL(page.url()).origin, expectedPayableAmount: "900.50" });
+    return route.fulfill({ json: { data: { provider: "payable", checkoutUrl: "https://payments.lk/checkout/chk_clinic" } } });
   });
-  await page.route("https://sandbox.payhere.lk/pay/checkout", (route) => route.fulfill({ contentType: "text/html", body: "<h1>Sandbox checkout</h1>" }));
+  await page.route("https://payments.lk/checkout/chk_clinic", (route) => route.fulfill({ contentType: "text/html", body: "<h1>Sandbox checkout</h1>" }));
   await page.goto("/app/clinics/clinic");
   await page.getByRole("tab", { name: "Your clinic registration", exact: true }).click();
   await expect(page.getByRole("button", { name: "Reserve clinic place" })).toBeDisabled();
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Reserve clinic place" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "OK" }).click();
-  const posted = page.waitForRequest("https://sandbox.payhere.lk/pay/checkout");
+  const posted = page.waitForRequest("https://payments.lk/checkout/chk_clinic");
   await page.getByRole("button", { name: /Pay with PAYable/ }).click();
   expect((await posted).method()).toBe("POST");
   expect(current.registration.payment).toBe("unpaid");

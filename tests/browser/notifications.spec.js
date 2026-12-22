@@ -10,7 +10,7 @@ async function account(page, role = "user", initial = [notice("n1")]) {
   const state = { role, professionalId: ["doctor", "lawyer"].includes(role) ? "professional" : null,
     patient: { id: "patient", name: "Test Patient", status: "active", dob: "1990-01-01", phone: "0711111111" },
     professionals: [{ id: "professional", name: "Test Professional", role: role === "lawyer" ? "lawyer" : "doctor", status: "verified", speciality: "General", fee: 5000, languages: ["English"] }],
-    patients: [], sessions: [], bookings: [], weeklyAvailability: [], familyProfessionalIds: [], onboarding: null, payhereEnabled: true };
+    patients: [], sessions: [], bookings: [], weeklyAvailability: [], familyProfessionalIds: [], onboarding: null, payableEnabled: true };
   const snapshot = () => ({ ...state, notificationSummary: { unreadCount: items.filter((item) => !item.readAt).length, latest: items.slice(0, 5) } });
   await page.route("**/api/**", async (route) => {
     const url = new URL(route.request().url());

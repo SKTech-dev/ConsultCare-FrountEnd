@@ -182,7 +182,7 @@ function snapshot(role = "doctor") {
     patient: { id: "patient", name: "Test Patient", status: "active", address: "12 Test Road", city: "Colombo" }, patients: [],
     professionals: [{ ...professional, role: role === "lawyer" ? "lawyer" : "doctor" }],
     sessions: [], bookings: [], weeklyAvailability: [], familyProfessionalIds: [],
-    onboarding: null, payhereEnabled: true };
+    onboarding: null, payableEnabled: true };
 }
 
 function session(id, date, start = "10:00", end = "11:00") {
@@ -215,7 +215,7 @@ async function mockAccount(page, state, options = {}) {
       return route.fulfill({ json: { data: { category: query.get("category"), month, summary: { records: 0 }, days: Array.from({ length: last.getUTCDate() }, (_, i) => ({ date: month + "-" + String(i + 1).padStart(2, "0"), summary: { records: 0 }, hasRecords: false })) } } });
     }
 
-    if (path.endsWith("/payhere-checkout") && route.request().method() === "GET") return route.fulfill({ json: { data: { total: "2500.00", walletUsed: "0.00", payhereAmount: "2500.00", balance: "0.00" } } });
+    if (path.endsWith("/payable-checkout") && route.request().method() === "GET") return route.fulfill({ json: { data: { total: "2500.00", walletUsed: "0.00", payableAmount: "2500.00", balance: "0.00" } } });
     if (path === "/api/appointment-offers") return route.fulfill({ json: { data: [] } });
     if (path === "/api/wallet") return route.fulfill({ json: { data: { balance: "0", environment: "sandbox", frozen: false, entries: [], cashouts: [] } } });
     if (path === "/api/clinics" || path === "/api/transferable-sessions" || path === "/api/session-transfers" || path === "/api/scheduled-consultations") return route.fulfill({ json: { data: { items: [], count: 0, pageSize: 30 } } });
@@ -585,18 +585,18 @@ test("patient can accept and pay for an invitation from My consultations", async
   state.sessions = [session("private", "2026-09-23")];
   state.bookings = [{ ...booking("invited", "private", "PAYMENT PENDING"), payment: "unpaid", scheduledById: professional.id, paymentDueAt: "2026-09-23T10:00:00+05:30" }];
   await mockAccount(page, state);
-  await page.route("**/api/bookings/invited/payhere-checkout", (route) => {
-    if (route.request().method() === "GET") return route.fulfill({ json: { data: { total: "2500.00", walletUsed: "0.00", payhereAmount: "2500.00", balance: "0.00" } } });
-    expect(route.request().postDataJSON()).toEqual({ frontendOrigin: new URL(page.url()).origin, expectedPayhereAmount: "2500.00" });
-    return route.fulfill({ json: { data: { checkoutUrl: "https://sandbox.payhere.lk/pay/checkout", fields: { order_id: "invited", amount: "2500.00" } } } });
+  await page.route("**/api/bookings/invited/payable-checkout", (route) => {
+    if (route.request().method() === "GET") return route.fulfill({ json: { data: { total: "2500.00", walletUsed: "0.00", payableAmount: "2500.00", balance: "0.00" } } });
+    expect(route.request().postDataJSON()).toEqual({ frontendOrigin: new URL(page.url()).origin, expectedPayableAmount: "2500.00" });
+    return route.fulfill({ json: { data: { provider: "payable", checkoutUrl: "https://payments.lk/checkout/chk_invited" } } });
   });
-  await page.route("https://sandbox.payhere.lk/pay/checkout", (route) => route.fulfill({ contentType: "text/html", body: "<h1>Sandbox checkout</h1>" }));
+  await page.route("https://payments.lk/checkout/chk_invited", (route) => route.fulfill({ contentType: "text/html", body: "<h1>Sandbox checkout</h1>" }));
   await page.goto("/app/bookings");
   await page.getByRole("tab", { name: "Your private consultations", exact: true }).click();
   await expect(page.getByLabel("Billing address")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /pay with PAYable/i })).toHaveCount(0);
   await page.getByRole("link", { name: "Continue to payment" }).click();
-  const posted = page.waitForRequest("https://sandbox.payhere.lk/pay/checkout");
+  const posted = page.waitForRequest("https://payments.lk/checkout/chk_invited");
   await page.getByRole("button", { name: /Pay with PAYable/ }).click();
   const request = await posted;
   expect(request.method()).toBe("POST");

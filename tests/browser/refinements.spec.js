@@ -267,8 +267,8 @@ test("checkout does not retain the previous booking quote when the next quote fa
   Object.assign(state.bookings[0], { status: "PAYMENT PENDING", payment: "unpaid", fee: 5000 });
   Object.assign(state.patient, { address: "12 Test Road", city: "Colombo" });
   state.bookings.push({ ...state.bookings[0], id: "second" });
-  await page.route("**/api/bookings/record/payhere-checkout", (route) => route.fulfill({ json: { data: { balance: "0", walletUsed: "0", payhereAmount: "5000.00", total: "5000.00", frozen: false } } }));
-  await page.route("**/api/bookings/second/payhere-checkout", (route) => route.fulfill({ status: 503, json: { message: "Quote unavailable" } }));
+  await page.route("**/api/bookings/record/payable-checkout", (route) => route.fulfill({ json: { data: { balance: "0", walletUsed: "0", payableAmount: "5000.00", total: "5000.00", frozen: false } } }));
+  await page.route("**/api/bookings/second/payable-checkout", (route) => route.fulfill({ status: 503, json: { message: "Quote unavailable" } }));
   await page.goto("/app/booking/record");
   await expect(page.getByRole("button", { name: "Pay with PAYable · LKR 5000.00" })).toBeEnabled();
   await page.evaluate(() => {

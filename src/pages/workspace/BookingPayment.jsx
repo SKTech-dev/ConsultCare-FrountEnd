@@ -1,7 +1,7 @@
 import { useSearchParams } from "react-router-dom";
 import { money } from "../../features/consultations/model";
 import { useWorkspace } from "../../components/workspace/Workspace";
-import PayHereCheckout from "../../components/workspace/PayHereCheckout";
+import PayableCheckout from "../../components/workspace/PayableCheckout";
 
 export default function BookingPayment({ booking: b }) {
   const state = useWorkspace();
@@ -15,7 +15,7 @@ export default function BookingPayment({ booking: b }) {
       <p>{expired ? "The payment deadline has passed. This invitation can no longer be accepted." : b.scheduledById ? "Your professional invited you to this private consultation. Accept and pay before the scheduled start, or cancel if the time does not suit you." : "Complete payment to reserve your queue place. Unpaid reservations expire after 30 minutes or when the session ends."}</p>
       {b.paymentDueAt && <p className="booking-payment-deadline"><span>Payment deadline</span><strong>{new Date(b.paymentDueAt).toLocaleString("en-GB", { timeZone: "Asia/Colombo" })} (Sri Lanka)</strong></p>}
     </div>
-    <PayHereCheckout endpoint={`/bookings/${b.id}/payhere-checkout`} amount={money(b.fee)} disabled={unavailable} showTotal={false} label={state.payhereEnabled ? (b.scheduledById ? "Accept & pay" : "Pay consultation fee") : "Pay using wallet credit"} />
-    {!state.payhereEnabled && <p className="ws-notice">PAYable is not configured. Only a fully wallet-funded payment can be completed.</p>}
+    <PayableCheckout endpoint={`/bookings/${b.id}/payable-checkout`} amount={money(b.fee)} disabled={unavailable} showTotal={false} label={(state.payableEnabled ?? state.payhereEnabled) ? (b.scheduledById ? "Accept & pay" : "Pay consultation fee") : "Pay using wallet credit"} />
+    {!(state.payableEnabled ?? state.payhereEnabled) && <p className="ws-notice">PAYable is not configured. Only a fully wallet-funded payment can be completed.</p>}
   </div>;
 }
