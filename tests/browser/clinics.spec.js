@@ -116,9 +116,9 @@ test("patient reserves and is redirected to PAYable checkout without local confi
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Reserve clinic place" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "OK" }).click();
-  const posted = page.waitForRequest("https://payments.lk/checkout/chk_clinic");
+  const redirected = page.waitForRequest("https://payments.lk/checkout/chk_clinic");
   await page.getByRole("button", { name: /Pay with PAYable/ }).click();
-  expect((await posted).method()).toBe("POST");
+  expect((await redirected).method()).toBe("GET");
   expect(current.registration.payment).toBe("unpaid");
   await expect(page.getByRole("button", { name: "Join video call" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Clinic registrations & payments" })).toHaveCount(0);

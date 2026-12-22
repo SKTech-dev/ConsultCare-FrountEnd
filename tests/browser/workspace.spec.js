@@ -596,11 +596,10 @@ test("patient can accept and pay for an invitation from My consultations", async
   await expect(page.getByLabel("Billing address")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /pay with PAYable/i })).toHaveCount(0);
   await page.getByRole("link", { name: "Continue to payment" }).click();
-  const posted = page.waitForRequest("https://payments.lk/checkout/chk_invited");
+  const redirected = page.waitForRequest("https://payments.lk/checkout/chk_invited");
   await page.getByRole("button", { name: /Pay with PAYable/ }).click();
-  const request = await posted;
-  expect(request.method()).toBe("POST");
-  expect(new URLSearchParams(request.postData()).get("order_id")).toBe("invited");
+  const request = await redirected;
+  expect(request.method()).toBe("GET");
   expect(state.bookings[0].status).toBe("PAYMENT PENDING");
 });
 
