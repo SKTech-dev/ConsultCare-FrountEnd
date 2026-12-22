@@ -11,7 +11,7 @@ import { money, sriLankanDate } from "../../features/consultations/model";
 import { Empty, PageHeading, Panel, Status, useWorkspace } from "../../components/workspace/Workspace";
 import { MessageOverlay } from "../../components/ui/MessageBox";
 import VideoCall from "../../components/workspace/VideoCall";
-import PayHereCheckout from "../../components/workspace/PayHereCheckout";
+import PayableCheckout from "../../components/workspace/PayableCheckout";
 import RefundRequest from "../../components/workspace/RefundRequest";
 import "./clinics.css";
 import { useUnsavedChanges } from "../../components/ui/UnsavedChanges";
@@ -46,7 +46,7 @@ function useClinics(endpoint) {
 
 function LoadState({ data, error, refresh }) {
   if (error) return <ErrorNotice error={error} onRetry={refresh} />;
-  if (!data) return <GlobalLoader compact message="Loading clinics…" />;
+  if (!data) return <GlobalLoader message="Loading clinics…" />;
   return null;
 }
 
@@ -97,6 +97,7 @@ export function ScheduleClinic() {
         <div className="ws-actions"><button className="ws-link" disabled={busy || !enabled}>{busy ? "Scheduling clinic…" : "Schedule clinic"}</button><Link className="ws-link secondary" to="/app/queue?tab=clinics">View my clinics</Link></div>
       </fieldset>
     </form>
+    {busy && <GlobalLoader message="Scheduling clinic…" />}
     {notice && <MessageOverlay type={notice.type} text={notice.text} onClose={() => { const id = notice.id; setNotice(null); if (id) navigate(`/app/clinics/${id}`); }} />}
   </Panel>;
 }
@@ -153,7 +154,8 @@ export function ClinicDetails() {
 function ClinicDetailContent({ id }) {
   const [historyParams] = useSearchParams();
   const history = historyContext(historyParams);
-  const { role, professionalId, payhereEnabled } = useWorkspace();
+  const { role, professionalId, payableEnabled, payhereEnabled } = useWorkspace();
+  const paymentsEnabled = payableEnabled ?? payhereEnabled;
   const dispatch = useDispatch();
   const [page, setPage] = useState(1);
   const result = useClinics(`/clinics/${id}?page=${page}`);
@@ -201,7 +203,7 @@ function ClinicDetailContent({ id }) {
       {clinic.cancellationReason && <p className="ws-notice">Cancellation: {clinic.cancellationReason}</p>}
     </Panel><Panel title={staff ? "Manage clinic" : "Your clinic registration"}>
       <div className="ws-notice">This is a shared group clinic. Your microphone starts muted; you can turn it on to speak. Attendee cameras and chat are disabled. Do not share personal medical or legal information. Private consultation records are not shared here.</div>
-      {payhereEnabled ? <p className="ws-muted">Payments are securely processed by PAYable. Your place is confirmed only after PAYable verifies payment.</p> : <p className="ws-notice">Online payments are not connected. Reservations cannot be paid until a payment provider is configured.</p>}
+      {paymentsEnabled ? <p className="ws-muted">Payments are securely processed by PAYable. Your place is confirmed only after PAYable verifies payment.</p> : <p className="ws-notice">Online payments are not connected. Reservations cannot be paid until a payment provider is configured.</p>}
       {role === "user" && <>
         {registration && <div className="ws-row"><Status>{registration.status}</Status><span>{registration.payment} · {money(registration.fee)}</span></div>}
         {(!registration || registration.status === "expired") && scheduled && before && <>
@@ -212,7 +214,7 @@ function ClinicDetailContent({ id }) {
         <div className="ws-actions">
           {registration && ["pending", "confirmed"].includes(registration.status) && scheduled && before && <button className="ws-link secondary" disabled={disabled} onClick={() => setConfirm({ title: "Cancel clinic registration?", text: "Your place will be released. Verified payments are marked for refund review. A cancelled registration cannot be rebooked.", path: "cancel-registration" })}>Cancel registration</button>}
         </div>
-        {registration?.status === "pending" && <PayHereCheckout endpoint={`/clinics/${id}/payhere-checkout`} amount={money(registration.fee)} disabled={disabled || !canPay} label={payhereEnabled ? "Pay with PAYable" : "Pay using wallet credit"} />}
+        {registration?.status === "pending" && <PayableCheckout endpoint={`/clinics/${id}/payable-checkout`} amount={money(registration.fee)} disabled={disabled || !canPay} label={paymentsEnabled ? "Pay with PAYable" : "Pay using wallet credit"} />}
         {paid && scheduled && <p className="ws-notice">Your place is confirmed. The group room opens when the professional starts the clinic during its scheduled time.</p>}
         {registration && (scheduled || registration.walletCredited) && <RefundRequest clinic booking={registration} session={clinic} />}
       </>}
@@ -225,7 +227,7 @@ function ClinicDetailContent({ id }) {
         {clinic.canCancel && <div className="clinic-cancel"><label className="ws-field">Cancellation reason<textarea maxLength={1000} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Explain why the clinic cannot take place." /></label><button className="ws-link secondary" disabled={disabled || reason.trim().length < 3} onClick={() => setConfirm({ title: "Cancel the entire clinic?", text: "All unpaid registrations will be cancelled and the date will be released.", path: "cancel", body: { reason: reason.trim() } })}>Cancel clinic</button></div>}
         {clinic.canUpdate && !clinic.canCancel && <p className="ws-notice">This clinic has received payment. You can update its time and places, but cannot cancel it.</p>}
       </>}
-      {busy && <p role="status">Saving clinic changes…</p>}
+      {busy && <GlobalLoader message="Saving clinic changes…" />}
     </Panel>
     {staff && <div className="ws-space"><Panel title="Clinic registrations & payments">
       <div className="clinic-payment-summary"><span>Collected: <strong>{money(clinic.paymentTotals?.paid || 0)}</strong></span><span>Refund requested: <strong>{money(clinic.paymentTotals?.["refund requested"] || 0)}</strong></span></div>

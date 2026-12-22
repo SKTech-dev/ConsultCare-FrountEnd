@@ -14,6 +14,7 @@ export default function PatientRingtone() {
     if (role !== "user") return;
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return;
+    if (context.current?.state === "running") { setReady(true); setBlocked(false); return; }
     try {
       if (!context.current || context.current.state === "closed") {
         context.current = new Audio();
@@ -28,14 +29,11 @@ export default function PatientRingtone() {
   }
   useEffect(() => {
     if (role !== "user") return;
-    // Prepare audio before a call arrives; browsers may still require a gesture.
-    unlock();
-    document.addEventListener("pointerdown", unlock);
-    document.addEventListener("pointerup", unlock);
+    // Wait for a completed click or keydown so removing the notice never shifts layout mid-click.
+    document.addEventListener("click", unlock);
     document.addEventListener("keydown", unlock);
     return () => {
-      document.removeEventListener("pointerdown", unlock);
-      document.removeEventListener("pointerup", unlock);
+      document.removeEventListener("click", unlock);
       document.removeEventListener("keydown", unlock);
       if (context.current) { context.current.onstatechange = null; context.current.close().catch(() => {}); }
       context.current = null;

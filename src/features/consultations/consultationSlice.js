@@ -4,7 +4,7 @@ import { callApi } from "../../api/apiClient.js";
 const empty = {
   role: null, professionalId: null, patient: {}, patients: [], professionals: [],
   sessions: [], weeklyAvailability: [], bookings: [], loaded: false, loading: false,
-  pending: 0, error: "", requestId: null, payhereEnabled: false,
+  pending: 0, error: "", requestId: null, payableEnabled: false,
   feedback: null, liveConnected: false, familyProfessionalIds: [], onboarding: null, notificationSummary: null, livePending: null, snapshotAt: null,
 };
 

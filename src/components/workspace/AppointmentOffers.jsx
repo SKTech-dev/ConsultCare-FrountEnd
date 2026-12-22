@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import ListPages from "./ListPages";
 import { useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
-import { Loader2 } from "lucide-react";
 import { callApi } from "../../api/apiClient";
 import { fetchWorkspace } from "../../features/consultations/consultationSlice";
 import { money } from "../../features/consultations/model";
@@ -71,12 +70,13 @@ export default function AppointmentOffers({ embedded = false, history = false, a
     .sort((a, b) => currentView === "history" ? latestOfferTime(b) - latestOfferTime(a) : earliestOfferTime(a) - earliestOfferTime(b));
   const body = <>
     {!embedded && <label className="ws-field appointment-filter">Invitations<select aria-label="Invitation view" value={view} onChange={(event) => setView(event.target.value)}><option value="upcoming">Available times</option><option value="history">Past invitations</option><option value="all">All invitations</option></select></label>}
-    {!items && !error && <GlobalLoader compact message="Loading time choices…" />}
+    {!items && !error && <GlobalLoader message="Loading time choices…" />}
+    {busy && <GlobalLoader message="Saving your selection…" />}
     {error && <p role="alert">{error}<button className="ws-name-link" onClick={() => setVersion(version + 1)}>Retry</button></p>}
     {!embedded && visible?.length === 0 && <Empty title="No appointment time choices">Private consultation invitations with available time choices will appear here.</Empty>}
     {visible?.map((row) => <article className="appointment-card" key={row.id}><div className="ws-row"><div><h3>{row.professionalName}{role !== "user" ? ` → ${row.patientName}` : ""}</h3><p>{money(row.fee)}{row.reason ? ` · ${row.reason}` : ""}</p></div><Status>{row.status}</Status></div>
       {row.status === "expired" && <p className="ws-notice">These times passed before a selection was made. No booking or payment was created. Ask your professional for new times.</p>}
-      {role === "user" && row.status === "open" ? <form onSubmit={(event) => choose(event, row)}><fieldset className="appointment-choice-fieldset" disabled={busy}><legend>Choose your appointment time</legend><p className="ws-muted">Select one time. All times are in Sri Lanka time.</p><AppointmentTimes row={row} selected={choices[row.id]} onChange={(id) => setChoices((current) => ({ ...current, [row.id]: id }))} /><div className="ws-actions"><button className="ws-link appointment-choice-continue" disabled={busy || Boolean(error) || !row.options.some((option) => option.id === choices[row.id] && option.available)} aria-busy={busy}>{busy && <Loader2 className="animate-spin" size={18} />}Continue to payment</button><button type="button" className="ws-link secondary" disabled={busy} onClick={() => setNotice({ type: "confirm", row })}>Cancel</button></div></fieldset></form> : <>
+      {role === "user" && row.status === "open" ? <form onSubmit={(event) => choose(event, row)}><fieldset className="appointment-choice-fieldset" disabled={busy}><legend>Choose your appointment time</legend><p className="ws-muted">Select one time. All times are in Sri Lanka time.</p><AppointmentTimes row={row} selected={choices[row.id]} onChange={(id) => setChoices((current) => ({ ...current, [row.id]: id }))} /><div className="ws-actions"><button className="ws-link appointment-choice-continue" disabled={busy || Boolean(error) || !row.options.some((option) => option.id === choices[row.id] && option.available)} aria-busy={busy}>Continue to payment</button><button type="button" className="ws-link secondary" disabled={busy} onClick={() => setNotice({ type: "confirm", row })}>Cancel</button></div></fieldset></form> : <>
         {row.options.map((option) => <p key={option.id}>{option.date} · {option.start}–{option.end}</p>)}
         {(row.bookingId || row.status === "open") && <div className="ws-actions">{row.bookingId && <Link className="ws-link secondary" to={`/app/booking/${row.bookingId}`}>View selected booking</Link>}{row.status === "open" && <button type="button" className="ws-link secondary" disabled={busy} onClick={() => setNotice({ type: "confirm", row })}>Cancel</button>}</div>}
       </>}

@@ -51,7 +51,7 @@ export default function App() {
     dispatch(fetchCurrentUser());
     return () => window.removeEventListener("auth:expired", expired);
   }, [dispatch]);
-  return <Suspense fallback={<GlobalLoader fullPage message="Loading page..." />}><RouterProvider router={router} /></Suspense>;
+  return <Suspense fallback={<GlobalLoader message="Loading page..." />}><RouterProvider router={router} /></Suspense>;
 }
 
 const router = createBrowserRouter(createRoutesFromElements(

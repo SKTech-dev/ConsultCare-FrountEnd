@@ -24,7 +24,7 @@ function useReview(endpoint) {
   return { ...(state.endpoint === endpoint ? state : { loading: true }), refresh: () => setAttempt((value) => value + 1) };
 }
 function LoadState({ state }) {
-  return state.error ? <div role="alert"><p>{state.error}</p><button className="ws-link secondary" onClick={state.refresh}>Retry wallet review</button></div> : state.loading ? <GlobalLoader compact message="Loading wallet reviews…" /> : null;
+  return state.error ? <div role="alert"><p>{state.error}</p><button className="ws-link secondary" onClick={state.refresh}>Retry wallet review</button></div> : state.loading ? <GlobalLoader message="Loading wallet reviews…" /> : null;
 }
 
 export default function WalletReviews() {

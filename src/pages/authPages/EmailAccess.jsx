@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, CircleAlert, Eye, EyeOff, KeyRound, LoaderCircle, Mail, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, CircleAlert, Eye, EyeOff, KeyRound, Mail, ShieldCheck } from "lucide-react";
 import PlatformLayout from "../../components/PlatformLayout";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
+import GlobalLoader from "../../components/ui/GlobalLoader";
 import { callApi } from "../../api/apiClient";
 import "../../components/auth/email-access.css";
 
@@ -75,7 +76,8 @@ export default function EmailAccess({ mode }) {
           </> : !consuming && <Input label="Email address" name="email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} required disabled={busy} />}
           {consuming && verifying && <div className="email-access-note"><ShieldCheck size={19} aria-hidden="true" /><p>This link confirms your email address. You can sign in as soon as it’s verified.</p></div>}
           {error && <div className="email-access-error"><CircleAlert size={19} aria-hidden="true" /><p role="alert">{error}</p></div>}
-          <Button type="submit" className="email-access-submit" disabled={busy}>{busy ? <><LoaderCircle size={18} className="email-access-spinner" aria-hidden="true" />Please wait…</> : <>{consuming ? (verifying ? "Verify email" : "Update password") : "Send email"}<ArrowRight size={18} aria-hidden="true" /></>}</Button>
+          {busy && <GlobalLoader message="Please wait…" />}
+          <Button type="submit" className="email-access-submit" disabled={busy}>{busy ? "Please wait…" : <>{consuming ? (verifying ? "Verify email" : "Update password") : "Send email"}<ArrowRight size={18} aria-hidden="true" /></>}</Button>
           {!consuming && <p className="email-access-expiry">Your link will be valid for {verifying ? "60" : "30"} minutes.</p>}
           {consuming && error && <Link className="email-access-text-link" to={verifying ? "/verify-email" : "/forgot-password"} reloadDocument>Request a new link</Link>}
         </form>}
