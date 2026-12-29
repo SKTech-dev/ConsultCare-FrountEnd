@@ -81,8 +81,10 @@ export default function Notifications() {
       } catch (failure) { if (active) setError(failure.message); }
     }
     load();
-    const timer = setInterval(load, 30000);
-    return () => { active = false; controller.abort(); clearInterval(timer); };
+    const poll = () => { if (!document.hidden) load(); };
+    const timer = setInterval(poll, 30000);
+    document.addEventListener("visibilitychange", poll);
+    return () => { active = false; controller.abort(); clearInterval(timer); document.removeEventListener("visibilitychange", poll); };
   }, [unread, page, revision, retry]);
   async function mark(item, follow = false) {
     if (busy) return;
