@@ -61,8 +61,10 @@ export function BookingDetails() {
     }
     if (["failed", "cancelled", "refund requested", "refunded", "chargedback"].includes(b?.payment) || ["CANCELLED", "NO-SHOW", "COMPLETED"].includes(b?.status)) return;
     dispatch(fetchWorkspace());
-    const timer = setInterval(() => dispatch(fetchWorkspace()), 5000);
-    return () => clearInterval(timer);
+    const poll = () => { if (!document.hidden) dispatch(fetchWorkspace()); };
+    const timer = setInterval(poll, 5000);
+    document.addEventListener("visibilitychange", poll);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", poll); };
   }, [paymentReturn, s.role, b?.payment, b?.status, id, dispatch, navigate]);
   if (!canRead(s, b)) return opening ? <GlobalLoader message="Loading your booking…" /> : <Empty title="Record unavailable">This record is not available in the current workspace.</Empty>;
   const p = s.professionals.find((p) => p.id === b.professionalId);

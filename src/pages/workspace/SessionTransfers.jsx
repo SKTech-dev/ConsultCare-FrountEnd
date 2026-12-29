@@ -53,8 +53,10 @@ export default function SessionTransfers({ embedded = false, view = "all", allow
   }, [allowed, page, sessionPage, showSessions, showHistory, view, sessionFilters, historyFilters, embedded, workspace.role, adminView]);
   useEffect(() => {
     load();
-    const interval = setInterval(load, 10000);
-    return () => { clearInterval(interval); request.current += 1; };
+    const poll = () => { if (!document.hidden) load(); };
+    const interval = setInterval(poll, 10000);
+    document.addEventListener("visibilitychange", poll);
+    return () => { clearInterval(interval); document.removeEventListener("visibilitychange", poll); request.current += 1; };
   }, [load]);
   async function resolve() {
     if (busy || !decision) return;

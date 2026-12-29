@@ -18,7 +18,9 @@ export default function IncomingConsultation() {
     let stopped = false, socket, reconnect, fallback, attempt = 0, everOpened = false;
     function startPolling() {
       clearInterval(fallback);
-      fallback = setInterval(() => dispatch(fetchWorkspace({ live: true })), 10000);
+      fallback = setInterval(() => {
+        if (!document.hidden) dispatch(fetchWorkspace({ live: true }));
+      }, 10000);
     }
     function replaced() {
       stopped = true;
@@ -35,7 +37,13 @@ export default function IncomingConsultation() {
         else if (reconnectAfter && !wsDisabled) reconnect = setTimeout(connect, 0);
       } catch { if (!stopped && reconnectAfter && !wsDisabled) reconnect = setTimeout(connect, 1000); }
     }
-    const onFocus = () => { if (!document.hidden) checkSession(); };
+    const onFocus = () => {
+      if (document.hidden) return;
+      checkSession();
+      if (wsDisabled || !socket || socket.readyState !== WebSocket.OPEN) {
+        dispatch(fetchWorkspace({ live: true }));
+      }
+    };
     window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onFocus);
     function connect() {
